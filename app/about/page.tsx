@@ -1,0 +1,6 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Bean } from "@/components/brand";
+import { InnerPage } from "@/components/inner-page";
+export const metadata: Metadata={title:"About",description:"Kahawa means coffee in Swahili. Learn about the worldwide coffee community."};
+export default function About(){return <InnerPage kicker="Discover. Sip. Share." title="For the love of coffee" description="Kahawa means coffee in Swahili. We want to bring coffee lovers together, one great cup at a time."><div className="about-grid"><div className="surface"><h2>A community with a common ground</h2><p>Whether you're supporting a nearby independent café or discovering somewhere new on your travels, Kahawa is designed to make it easier to share the places you love.</p><Link href="/coffee-shops" className="text-link">Explore coffee shops →</Link></div><div className="surface"><div className="large-beans"><Bean/><Bean/><Bean/><Bean/><Bean/></div><h2>One to five beans</h2><p>Our proposed rating system separates Kahawa's editorial ratings from community ratings, so you can see both perspectives. Ratings and reviews are not open in this foundation release.</p></div></div></InnerPage>;}
