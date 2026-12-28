@@ -6,11 +6,11 @@ test("authentication routes, profile and protected administration are present",(
   for (const p of ["app/login/page.tsx","app/register/page.tsx","app/forgot-password/page.tsx","app/resend-confirmation/page.tsx","app/update-password/page.tsx","app/account/page.tsx","app/admin/page.tsx","app/auth/confirm/route.ts","proxy.ts"]) assert.ok(existsSync(new URL("../"+p,import.meta.url)),p);
   assert.match(read("lib/auth/server.ts"),/auth\.getUser\(\)/);
   assert.match(read("lib/auth/server.ts"),/rpc\("is_admin"\)/);
-  assert.match(read("app/admin/page.tsx"),/if \(!role\.allowed\)/);
-  assert.ok(read("app/admin/page.tsx").indexOf("if (!role.allowed)") < read("app/admin/page.tsx").indexOf('from("profiles")'));
+  assert.match(read("app/admin/page.tsx"),/identity.status !== "authenticated"/);
+  assert.ok(read("app/admin/page.tsx").indexOf('identity.status !== "authenticated"') < read("app/admin/page.tsx").indexOf('from("profiles")'));
 });
 test("server-only cookie authentication and private responses are not cached",()=>{
-  for(const p of ["lib/auth/server.ts","proxy.ts"]) assert.match(read(p),/httpOnly:\s*true/);
+  assert.match(read("lib/auth/cookie-options.ts"),/httpOnly:\s*true/);
   assert.match(read("proxy.ts"),/auth\.getClaims\(\)/);
   const privateRoutes=["login","register","forgot-password","resend-confirmation","update-password","account","admin","auth"];
   for(const r of privateRoutes) assert.ok(read("proxy.ts").includes("/"+r));

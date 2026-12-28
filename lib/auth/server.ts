@@ -2,12 +2,13 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { getSupabaseConfig } from "@/lib/supabase";
-export async function createAuthClient() {
+import { authCookieOptions, type AuthScope } from "./cookie-options";
+export async function createAuthClient(scope: AuthScope = "member") {
   const config = getSupabaseConfig();
   if (!config) return null;
   const cookieStore = await cookies();
   return createServerClient(config.url, config.key, {
-    cookieOptions: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" },
+    cookieOptions: authCookieOptions(scope),
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (values) => {
@@ -21,8 +22,8 @@ export async function createAuthClient() {
   });
 }
 /** Never trust user metadata or a raw cookie as proof of authorization. */
-export async function getIdentity() {
-  const supabase = await createAuthClient();
+export async function getIdentity(scope: AuthScope = "member") {
+  const supabase = await createAuthClient(scope);
   if (!supabase) return { status: "unconfigured" as const };
   // getUser contacts Supabase Auth to verify the token/session.
   try {

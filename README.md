@@ -1,4 +1,4 @@
-# Kahawa — Ver-0.002 | Supabase, Authentication & Administration Foundation
+# Kahawa — Ver-0.002.1 | Dedicated Administration Login
 
 **Current deployment:** https://kahawacoffee.netlify.app  
 **GitHub:** BrianD1805/Kahawa — main  
@@ -6,23 +6,51 @@
 
 This release preserves the Ver-0.001 public design, app icons and PWA. It adds
 email/password registration and sign-in, email confirmation and resend, password reset,
-profile editing, sign-out and a protected integrated administration dashboard.
+profile editing, sign-out and a protected integrated administration dashboard. Ver-0.002.1 adds a dedicated administration login using the same account credentials.
 An admin can see member count and recent profile display names, but cannot
 publish a coffee shop, review or article yet. No demo reviews or users are inserted.
 
-## Update workflow
-Extract the ZIP directly over your existing Kahawa Program Files directory,
-preserving its hidden .git folder. The project ships with its npm lockfile.
-Do not initialise Git again or replace .git. No local testing is required.
+## Updating an existing Ver-0.002 deployment
+Preserve the hidden .git folder and extract the full source over the existing Program Files.
+**No new SQL migration or additional Supabase account is required.** Existing admin grants are reused.
 
-After configuring the dedicated Supabase project and Netlify variables below:
+Add the following unique secret in Netlify Project configuration > Environment variables:
+`ADMIN_SESSION_SECRET` (contains secret values, build/functions runtime, all relevant deploy contexts).
+Generate a 64-character hexadecimal value in Windows CMD using Node:
+```bat
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+Copy the generated value directly into Netlify; never commit it, paste it into chat, or reuse it across projects.
+If absent or invalid, the administration portal fails closed.
+
+Test build before committing:
+```bat
+npm ci
+npm test
+npm run build
+```
+If successful, commit and push:
 ```bat
 git add .
-git commit -m "Build Ver-0.002 - Supabase Authentication and Administration Foundation"
+git commit -m "Build Ver-0.002.1 - Dedicated Administration Login"
 git push
 ```
-Netlify will build from GitHub. Verify the deployed footer shows Ver-0.002.
-Do not connect kahawa.blog yet.
+The public site is unchanged. Verify the deployed footer shows Ver-0.002.1.
+Open /admin (redirects to /admin/login unless an administrative session is valid),
+and sign in with your **existing Kahawa email and password**. The community login
+at /login does not grant access to the application admin portal by itself.
+
+### Administration security
+- Separate Supabase SSR session-cookie namespace, scoped to /admin.
+- A server-signed, HttpOnly admin grant bound to the authenticated user and Supabase session ID.
+- 30-minute absolute expiry, not extended by refresh or navigation.
+- Admin role checked server-side on every protected dashboard request.
+- Admin sign-out removes the grant and signs out only the admin Supabase session.
+- Both login paths use the same Supabase account and password; no shared admin password.
+- App-level reauthentication is an extra gate. Database RLS remains based on account administrator membership; it does not enforce the extra app cookie for direct Data API calls. Future privileged database actions should add any required database-level step-up enforcement explicitly.
+
+The initial setup below is retained as a reference for a **new** installation only.
+Do not rerun the initial migration against the existing Kahawa database.
 
 ## 1. Create the dedicated Supabase project
 Create a new project named Kahawa (not a previous blog or another client's project).
@@ -72,7 +100,7 @@ variables and add:
 
 Set these for the production deploy context / builds and functions as applicable.
 The app expects a publishable key specifically; do not use the secret/service-role
-key. No database password, secret key, JWT secret, or Resend API key is used here.
+key. No database password, Supabase secret key, JWT secret, or Resend API key is used here. Add ADMIN_SESSION_SECRET as described above.
 The app can deploy without configuration, but identity pages will show that
 account services are not connected. A fresh deploy is necessary after adding env vars.
 
@@ -89,7 +117,7 @@ where lower(email) = lower('YOUR_CONFIRMED_EMAIL')
 on conflict (user_id) do nothing;
 ```
 
-Sign in, open My account, and choose Open administration (or visit /admin).
+Sign in, open My account, and choose Open administration (or visit /admin). Sign in separately on /admin/login using the same credentials.
 Only designated admins can access dashboard. The role check is server-side and
 there is no public role mutation. Revocation SQL is in supabase/README.md.
 

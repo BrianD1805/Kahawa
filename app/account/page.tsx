@@ -33,7 +33,7 @@ export default async function Account({searchParams}:{searchParams:Promise<{pass
       <section className="account-card"><Shield size={24}/><h2>Account access</h2>
         {role.unavailable ? <div className="auth-message auth-warning">Your access level could not be verified. Administration is unavailable.</div> :
           <><p className="access-level">{role.allowed ? "Administrator" : "Community member"}</p><p>{role.allowed ? "You have access to the administration area." : "You can manage your own profile. Coffee shop submissions and reviews will be added in future releases."}</p></>}
-        {role.allowed && <Link className="btn btn-primary" href="/admin">Open administration <ArrowUpRight size={18}/></Link>}
+        {role.allowed && <Link className="btn btn-primary" href="/admin/login">Open administration <ArrowUpRight size={18}/></Link>}
       </section>
     </div>
   </section>;

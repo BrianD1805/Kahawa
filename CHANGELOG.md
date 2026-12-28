@@ -1,5 +1,10 @@
 # Kahawa release history
 
+## Ver-0.002.1 — Dedicated Administration Login
+- Added /admin/login using the existing Supabase account email and password.
+- Isolated admin and member session cookies. Added a server-signed 30-minute absolute admin grant, bound to user and session, and live administrator role checks.
+- Separate admin sign-out. Required ADMIN_SESSION_SECRET; administration fails closed without it. No new database migration.
+
 ## Ver-0.002 — Supabase, Authentication & Administration Foundation (28 December 2026)
 - Added Supabase SSR authentication with confirmation and resend, recovery, protected profile pages and sign-out.
 - Added database migration for member profiles and a restricted administrator allowlist with RLS.

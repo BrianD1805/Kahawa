@@ -2,27 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, Coffee, Database, LogOut, ShieldCheck, Users } from "lucide-react";
-import { getIdentity, checkAdmin } from "@/lib/auth/server";
-import { signOut } from "@/lib/auth/actions";
-import { AuthShell, Unconfigured } from "@/components/auth/shell";
+import { getAdminIdentity } from "@/lib/auth/admin-server";
+import { adminSignOut } from "@/lib/auth/admin-actions";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {title:"Administration",robots:{index:false,follow:false}};
 export default async function Admin() {
-  const identity = await getIdentity();
-  if(identity.status === "anonymous") redirect("/login");
-  if(identity.status === "unconfigured") return <AuthShell title="Administration" description="Manage the Kahawa community."><Unconfigured/></AuthShell>;
-  const role = await checkAdmin(identity.supabase);
-  // Fail closed before any admin queries or rendering. RLS independently
-  // protects all profile rows and no privileged key is present.
-  if (!role.allowed) return <AuthShell title="Administration" description="This area is restricted to authorised administrators.">
-    <div className="auth-message auth-warning" role="status">{role.unavailable ? "Administrator access could not be verified. Check the database setup." : "Your account does not have administrator access."}</div>
-    <Link className="btn btn-primary" href="/account">Back to my account</Link>
-  </AuthShell>;
+  const identity = await getAdminIdentity();
+  if(identity.status !== "authenticated") redirect("/admin/login");
   const members = await identity.supabase.from("profiles").select("id,display_name,created_at",{count:"exact"}).order("created_at",{ascending:false}).limit(20);
   return <section className="admin-section wrap">
     <div className="admin-heading">
       <div><span className="eyebrow"><ShieldCheck size={17}/> Administration</span><h1>Dashboard<span className="accent">.</span></h1><p>Manage your Kahawa community.</p></div>
-      <div className="admin-actions"><Link className="btn btn-outline" href="/account">My account</Link><form action={signOut}><button className="btn btn-outline" type="submit"><LogOut size={16}/> Sign out</button></form></div>
+      <div className="admin-actions"><Link className="btn btn-outline" href="/account">My account</Link><form action={adminSignOut}><button className="btn btn-outline" type="submit"><LogOut size={16}/> Admin sign out</button></form></div>
     </div>
     <div className="admin-stats">
       <div className="admin-stat"><Users size={22}/><span>Registered profiles</span><strong>{members.error ? "—" : members.count ?? "—"}</strong></div>

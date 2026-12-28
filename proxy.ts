@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase";
+import { authCookieOptions } from "@/lib/auth/cookie-options";
 
 // Refresh Supabase SSR sessions only on identity-dependent routes. Public pages
 // keep their static rendering and never include personal information.
@@ -9,7 +10,7 @@ export async function proxy(request: NextRequest) {
   const config = getSupabaseConfig();
   if (config) {
     const client = createServerClient(config.url, config.key, {
-      cookieOptions: {httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV === "production",path:"/"},
+      cookieOptions: authCookieOptions(request.nextUrl.pathname === "/admin" || request.nextUrl.pathname.startsWith("/admin/") ? "admin" : "member"),
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (cookiesToSet, headers) => {
