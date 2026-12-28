@@ -8,6 +8,13 @@ const config: NextConfig = {
         { key: "X-Robots-Tag", value: "noindex, nofollow" },
         { key: "Netlify-CDN-Cache-Control", value: "no-store" },
       ]})),
+      { source: "/manifest.webmanifest", headers: [
+        { key: "Cache-Control", value: "no-cache, must-revalidate" },
+      ] },
+      { source: "/pwa-status.txt", headers: [
+        { key: "Cache-Control", value: "no-store" },
+        { key: "Netlify-CDN-Cache-Control", value: "no-store" },
+      ] },
       { source: "/sw.js", headers: [
         { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
         { key: "Service-Worker-Allowed", value: "/" },

@@ -1,5 +1,11 @@
 # Kahawa release history
 
+## Ver-0.003 — PWA Manifest & Installation
+- Dedicated installation page, homepage and footer entry points, mobile navigation, device-specific instructions and native prompt support.
+- Stable standalone manifest, existing launcher icons, app shortcuts and offline public-page caching.
+- User-controlled update/reload, offline status and public offline navigation. Private/authenticated routes and submissions remain network-only.
+- No database, authentication, admin security or environment changes.
+
 ## Ver-0.002.2 — Global Comfortaa Typography
 - Global Comfortaa typography, including logo, headings, public and admin interfaces; preserve homepage italic serif coffee word.
 - Self-hosted variable font subsets, OFL license, offline font cache and responsive typography adjustments.

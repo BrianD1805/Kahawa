@@ -1,4 +1,4 @@
-# Kahawa — Ver-0.002.2 | Global Comfortaa Typography
+# Kahawa — Ver-0.003 | PWA Manifest & Installation
 
 **Current deployment:** https://kahawacoffee.netlify.app  
 **GitHub:** BrianD1805/Kahawa — main  
@@ -10,11 +10,11 @@ profile editing, sign-out and a protected integrated administration dashboard. V
 An admin can see member count and recent profile display names, but cannot
 publish a coffee shop, review or article yet. No demo reviews or users are inserted.
 
-## Updating an existing Ver-0.002.1 deployment
+## Updating an existing Ver-0.002.2 deployment
 Preserve the hidden .git folder and extract the full source over the existing Program Files.
 **No new SQL migration or additional Supabase account is required.** Existing admin grants are reused.
 
-The typography patch requires no additional environment variables or database changes. If upgrading from Ver-0.002, retain the following administration configuration. Add the following unique secret in Netlify Project configuration > Environment variables:
+The PWA release requires no additional environment variables or database changes. If upgrading from Ver-0.002, retain the following administration configuration. Add the following unique secret in Netlify Project configuration > Environment variables:
 `ADMIN_SESSION_SECRET` (contains secret values, build/functions runtime, all relevant deploy contexts).
 Generate a 64-character hexadecimal value in Windows CMD using Node:
 ```bat
@@ -32,13 +32,22 @@ npm run build
 If successful, commit and push:
 ```bat
 git add .
-git commit -m "Build Ver-0.002.2 - Global Comfortaa Typography"
+git commit -m "Build Ver-0.003 - PWA Manifest and Installation"
 git push
 ```
-The functionality is unchanged. Verify the deployed footer shows Ver-0.002.2.
+Verify the deployed footer shows Ver-0.003.
 Open /admin (redirects to /admin/login unless an administrative session is valid),
 and sign in with your **existing Kahawa email and password**. The community login
 at /login does not grant access to the application admin portal by itself.
+
+### Progressive web app
+- Open /install from the homepage, mobile navigation or footer.
+- Use the native prompt when the browser offers one. Device-specific manual instructions are available otherwise, including iPhone/iPad Safari and desktop Safari.
+- The manifest keeps the same stable ID, start page, scope, theme, standalone display and existing Kahawa icons. Includes actual desktop and mobile app screenshots for supported installation dialogs. Supported launchers can display shortcuts to coffee shops, the journal and submissions.
+- The service worker caches only public, non-personal HTML routes and shared static assets. Account, admin, login, auth, query-string/RSC requests and submissions stay online-only; no offline uploads or queued writes.
+- The offline screen and public routes are warmed at installation on a best-effort basis. Offline availability depends on successful caching and browser storage.
+- Updates wait until the user elects to update/reload or all older app windows are closed. Finish forms before updating; a deployment does not change database data.
+- Test installation on the actual deployed HTTPS origin. Each domain is a separate app origin; if switching from Netlify to kahawa.blog, uninstall the temporary-origin app and install from kahawa.blog again.
 
 ### Administration security
 - Separate Supabase SSR session-cookie namespace, scoped to /admin.

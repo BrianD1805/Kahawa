@@ -1,32 +1,91 @@
-/* Kahawa Ver-0.002.2. Network-first public navigation, cache-first immutable assets. */
-const VERSION = "0.002.2";
+/* Kahawa Ver-0.003. Offline public documents only; never store private pages. */
+const VERSION = "0.003";
 const PREFIX = "kahawa-";
 const CACHE = PREFIX + VERSION;
-const PUBLIC_PAGES = new Set(["/", "/coffee-shops", "/blog", "/about", "/submit"]);
-const PRECACHE = ["/offline.html", "/fonts/comfortaa-latin-wght-normal.woff2", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/manifest.webmanifest"];
+const PUBLIC_PAGES = new Set(["/", "/coffee-shops", "/blog", "/about", "/install"]);
+const PRECACHE = [
+  "/offline.html", "/install-prompt.js", "/fonts/comfortaa-latin-wght-normal.woff2",
+  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png",
+  "/icons/apple-touch-icon.png", "/manifest.webmanifest", "/images/hero.webp",
+];
+
+function safe(response) {
+  return response && response.ok && !response.redirected &&
+    response.type !== "opaque" && !/private|no-store/i.test(response.headers.get("Cache-Control") || "");
+}
+function publicAsset(url) {
+  return url.origin === self.location.origin && !url.search &&
+    (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") ||
+     url.pathname.startsWith("/images/") || url.pathname.startsWith("/fonts/") ||
+     ["/offline.html", "/install-prompt.js", "/manifest.webmanifest", "/favicon.ico"].includes(url.pathname));
+}
+function html(response) {
+  return safe(response) && /^text\/html\b/i.test(response.headers.get("Content-Type") || "");
+}
+// Fetch public content without cookies, and only cache successful public responses.
+async function warmAsset(cache, path, reload = false) {
+  const url = new URL(path,self.location.origin);
+  if (!publicAsset(url)) return;
+  if (await cache.match(url.href)) return;
+  const response = await fetch(url.href,{credentials:"omit",cache:reload ? "reload" : "default"});
+  if (safe(response)) await cache.put(url.href,response);
+}
+async function warmPage(cache, path) {
+  const url = new URL(path,self.location.origin);
+  const response = await fetch(url.href,{credentials:"omit",cache:"reload",headers:{Accept:"text/html"}});
+  if (!html(response)) return;
+  const markup = await response.clone().text();
+  await cache.put(url.href,response);
+  // Next's static scripts and styles referenced by the HTML are safe shared
+  // assets. Warm these too so the app can open after installation without Wi-Fi.
+  const assets = new Set([...markup.matchAll(/(?:src|href)="([^"]+)"/g)]
+    .map(match => match[1]).filter(path=>path.startsWith("/_next/static/") && publicAsset(new URL(path,self.location.origin))));
+  await Promise.allSettled([...assets].map(path=>warmAsset(cache,path)));
+}
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil((async()=>{
+    const cache = await caches.open(CACHE);
+    // The standalone offline screen is essential. Public pages are best effort.
+    await Promise.all(PRECACHE.map(path=>warmAsset(cache,path,true).catch(()=>{})));
+    if (!(await cache.match("/offline.html"))) throw new Error("Offline screen unavailable");
+    await Promise.allSettled([...PUBLIC_PAGES].map(path=>warmPage(cache,path)));
+    // Existing installations wait for explicit update acceptance or for all
+    // old tabs to close. Do not reload users in the middle of a form.
+  })());
+});
+self.addEventListener("message", event => {
+  if (event.data?.type === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
-function safe(response) { return response && response.ok && response.type !== "opaque" && !/private|no-store/i.test(response.headers.get("Cache-Control") || ""); }
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin || url.search || request.headers.has("authorization") || request.headers.has("rsc")) return;
+  if (request.method !== "GET" || url.origin !== self.location.origin || url.search ||
+      request.headers.has("authorization") || request.headers.has("rsc") ||
+      request.headers.has("next-router-state-tree") || request.headers.has("next-router-prefetch")) return;
   if (request.mode === "navigate" && PUBLIC_PAGES.has(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      try { const response = await fetch(request); if (safe(response)) await cache.put(request,response.clone()); return response; } catch { return (await cache.match(request)) || (await cache.match("/offline.html")); }
+      try {
+        const response = await fetch(request);
+        if (html(response)) { try { await cache.put(url.href,response.clone()); } catch {} }
+        return response;
+      } catch {
+        return (await cache.match(url.href)) || (await cache.match("/offline.html")) || new Response("Kahawa is offline. Please reconnect.",{status:503});
+      }
     })()); return;
   }
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/images/") || url.pathname.startsWith("/fonts/") || url.pathname === "/offline.html" || url.pathname === "/manifest.webmanifest") {
+  // Non-allowlisted navigations (including submit, account, admin and auth)
+  // are deliberately network-only. Never cache RSC, queries or user uploads.
+  if (publicAsset(url)) {
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE); const found = await cache.match(request);
+      const cache = await caches.open(CACHE);
+      const found = await cache.match(url.href);
       if (found) return found;
       const response = await fetch(request);
-      if (safe(response)) await cache.put(request,response.clone());
+      if (safe(response)) { try { await cache.put(url.href,response.clone()); } catch {} }
       return response;
     })());
   }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Coffee, MapPin } from "lucide-react";
+import { InstallApp } from "@/components/install";
 import { Bean } from "@/components/brand";
 export default function Home() {
   return <>
@@ -14,6 +15,7 @@ export default function Home() {
           <Link href="/blog" className="text-link">Read the journal <ArrowUpRight size={17}/></Link>
         </div>
         <div className="hero-note"><span className="tiny-beans"><Bean/><Bean/><Bean/><Bean/><Bean/></span><span>Great coffee deserves more than stars.</span></div>
+        <InstallApp variant="home"/>
       </div>
       <div className="hero-photo">
         <Image src="/images/hero.webp" alt="Fresh espresso in a ceramic cup on a café counter" fill sizes="(max-width: 800px) 100vw, 51vw" priority unoptimized />

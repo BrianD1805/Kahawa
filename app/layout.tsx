@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { SITE } from "@/lib/site";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { RegisterWorker } from "@/components/install";
+import { PwaProvider } from "@/components/install";
+import Script from "next/script";
 import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -17,5 +18,5 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width:"device-width", initialScale:1, themeColor:"#543321" };
 export default function RootLayout({children}:{children:React.ReactNode}) {
-  return <html lang="en"><body><a className="skip-link" href="#main-content">Skip to content</a><RegisterWorker/><Header/><main id="main-content">{children}</main><Footer/></body></html>;
+  return <html lang="en"><body><a className="skip-link" href="#main-content">Skip to content</a><Script src="/install-prompt.js" strategy="beforeInteractive"/><PwaProvider><Header/><main id="main-content">{children}</main><Footer/></PwaProvider></body></html>;
 }
