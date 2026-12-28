@@ -1,9 +1,9 @@
-/* Kahawa Ver-0.002.1. Network-first public navigation, cache-first immutable assets. */
-const VERSION = "0.002.1";
+/* Kahawa Ver-0.002.2. Network-first public navigation, cache-first immutable assets. */
+const VERSION = "0.002.2";
 const PREFIX = "kahawa-";
 const CACHE = PREFIX + VERSION;
 const PUBLIC_PAGES = new Set(["/", "/coffee-shops", "/blog", "/about", "/submit"]);
-const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/manifest.webmanifest"];
+const PRECACHE = ["/offline.html", "/fonts/comfortaa-latin-wght-normal.woff2", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
       try { const response = await fetch(request); if (safe(response)) await cache.put(request,response.clone()); return response; } catch { return (await cache.match(request)) || (await cache.match("/offline.html")); }
     })()); return;
   }
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/images/") || url.pathname === "/offline.html" || url.pathname === "/manifest.webmanifest") {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/images/") || url.pathname.startsWith("/fonts/") || url.pathname === "/offline.html" || url.pathname === "/manifest.webmanifest") {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE); const found = await cache.match(request);
       if (found) return found;

@@ -7,7 +7,7 @@ export default function Home() {
     <section className="hero wrap">
       <div className="hero-copy">
         <span className="eyebrow"><span className="eyebrow-line"/> The good coffee club</span>
-        <h1>A world of<br/>good <em>coffee<span className="accent">.</span></em></h1>
+        <h1>A world of<br/>good <em className="coffee-word">coffee<span className="accent">.</span></em></h1>
         <p>From your favourite local café to a hidden gem halfway around the world. Discover the places, people and stories behind every great cup.</p>
         <div className="hero-actions">
           <Link href="/coffee-shops" className="btn btn-primary">Explore coffee shops <ArrowRight size={19}/></Link>

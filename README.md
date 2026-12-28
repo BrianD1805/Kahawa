@@ -1,4 +1,4 @@
-# Kahawa — Ver-0.002.1 | Dedicated Administration Login
+# Kahawa — Ver-0.002.2 | Global Comfortaa Typography
 
 **Current deployment:** https://kahawacoffee.netlify.app  
 **GitHub:** BrianD1805/Kahawa — main  
@@ -10,11 +10,11 @@ profile editing, sign-out and a protected integrated administration dashboard. V
 An admin can see member count and recent profile display names, but cannot
 publish a coffee shop, review or article yet. No demo reviews or users are inserted.
 
-## Updating an existing Ver-0.002 deployment
+## Updating an existing Ver-0.002.1 deployment
 Preserve the hidden .git folder and extract the full source over the existing Program Files.
 **No new SQL migration or additional Supabase account is required.** Existing admin grants are reused.
 
-Add the following unique secret in Netlify Project configuration > Environment variables:
+The typography patch requires no additional environment variables or database changes. If upgrading from Ver-0.002, retain the following administration configuration. Add the following unique secret in Netlify Project configuration > Environment variables:
 `ADMIN_SESSION_SECRET` (contains secret values, build/functions runtime, all relevant deploy contexts).
 Generate a 64-character hexadecimal value in Windows CMD using Node:
 ```bat
@@ -32,10 +32,10 @@ npm run build
 If successful, commit and push:
 ```bat
 git add .
-git commit -m "Build Ver-0.002.1 - Dedicated Administration Login"
+git commit -m "Build Ver-0.002.2 - Global Comfortaa Typography"
 git push
 ```
-The public site is unchanged. Verify the deployed footer shows Ver-0.002.1.
+The functionality is unchanged. Verify the deployed footer shows Ver-0.002.2.
 Open /admin (redirects to /admin/login unless an administrative session is valid),
 and sign in with your **existing Kahawa email and password**. The community login
 at /login does not grant access to the application admin portal by itself.
@@ -138,6 +138,9 @@ Public pages remain static, and their layout does not expose private identity.
 - Regular member cannot open /admin or read/update other profiles.
 - Admin can open dashboard and see profile count and recent names.
 - PWA continues to install and cache only public content.
+
+## Typography and font assets
+Comfortaa variable font (SIL OFL 1.1) is self-hosted in public/fonts, including the original license. The single italic 'coffee' in the homepage headline retains the Georgia serif treatment. All other headings, branding, body copy, controls, account/admin screens and the offline fallback use Comfortaa.
 
 ## Future domain migration
 On launch, update the Supabase Site URL, allowed redirects and Netlify AUTH_SITE_URL

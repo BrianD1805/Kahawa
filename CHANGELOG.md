@@ -1,5 +1,10 @@
 # Kahawa release history
 
+## Ver-0.002.2 — Global Comfortaa Typography
+- Global Comfortaa typography, including logo, headings, public and admin interfaces; preserve homepage italic serif coffee word.
+- Self-hosted variable font subsets, OFL license, offline font cache and responsive typography adjustments.
+- No changes to Supabase, authentication or administration security.
+
 ## Ver-0.002.1 — Dedicated Administration Login
 - Added /admin/login using the existing Supabase account email and password.
 - Isolated admin and member session cookies. Added a server-signed 30-minute absolute admin grant, bound to user and session, and live administrator role checks.
