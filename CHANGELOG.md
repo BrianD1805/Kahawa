@@ -1,5 +1,12 @@
 # Kahawa release history
 
+## Ver-0.002 — Supabase, Authentication & Administration Foundation (28 December 2026)
+- Added Supabase SSR authentication with confirmation and resend, recovery, protected profile pages and sign-out.
+- Added database migration for member profiles and a restricted administrator allowlist with RLS.
+- Added integrated admin dashboard and member read-only statistics.
+- Kept public design and PWA; bumped cache version and excluded private routes.
+- Included SQL, confirmation/recovery email templates, deployment and administrator activation guide.
+
 ## Ver-0.001 — Project Foundation (24 December 2026)
 - Standalone Next.js / TypeScript project for kahawa.blog.
 - Responsive editorial homepage, brand mark and reusable coffee-bean visual.

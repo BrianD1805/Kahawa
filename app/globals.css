@@ -161,3 +161,74 @@ p{color:var(--muted)}
   .footer-bottom{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+/* Ver-0.002 account and administration foundation */
+.auth-shell{max-width:520px;min-height:68vh;padding:55px 0 70px}
+.auth-intro{margin-bottom:25px;text-align:center}
+.auth-symbol{width:53px;height:53px;display:grid;place-items:center;margin:0 auto 16px;border-radius:50%;background:var(--espresso)}
+.auth-symbol .bean{--bean-color:var(--cream);width:19px;height:28px}
+.auth-symbol .bean::after{border-color:var(--espresso)}
+.auth-intro h1{font-size:clamp(40px,6vw,59px);margin-bottom:12px}
+.auth-intro p{font-size:16px}
+.auth-panel{border:1px solid var(--line);background:var(--paper);padding:30px 32px;display:grid;gap:19px}
+.auth-form{display:grid;gap:19px}
+.form-field{display:grid;gap:6px}
+.form-field label{font-size:14px;font-weight:700;color:var(--espresso)}
+.form-field input{width:100%;min-width:0;display:block;font:inherit;font-size:16px;color:var(--dark);border:1px solid #c9bbaa;border-radius:4px;background:#fff;padding:12px 13px;line-height:1.4;outline:none}
+.form-field input:focus{border-color:var(--espresso);outline:2px solid #b982503e;outline-offset:1px}
+.form-field input::placeholder{color:#a89a8d}
+.field-help{font-size:13px;line-height:1.55;color:var(--muted)}
+.form-link{color:var(--espresso);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;justify-self:end}
+.auth-submit{width:100%;cursor:pointer}
+.auth-submit:disabled{opacity:.61;cursor:wait}
+.auth-switch{border-top:1px solid var(--line);padding-top:17px;text-align:center;font-size:14px;color:var(--muted)}
+.auth-switch a{font-weight:700;color:var(--espresso);text-decoration:underline;text-underline-offset:3px}
+.auth-message{border:1px solid #d1c5b4;padding:13px 15px;font-size:14px;line-height:1.6;margin:0 0 2px;border-radius:4px;overflow-wrap:anywhere}
+.auth-message p{margin:7px 0 9px;color:inherit}
+.auth-success{color:#2f523e;border-color:#bbd0be;background:#ecf5ed}
+.auth-error{color:#8b3731;border-color:#e4c0b8;background:#fdf0ed}
+.auth-warning{color:var(--espresso);border-color:#dbc8af;background:#f8f1e5}
+.btn-outline{border-color:#c7b6a5;background:transparent;color:var(--espresso);cursor:pointer}
+.btn-outline:hover{background:var(--paper);border-color:var(--espresso)}
+.account-section,.admin-section{padding:49px 0 72px;min-height:68vh}
+.account-heading,.admin-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:25px;margin-bottom:30px}
+.account-heading h1,.admin-heading h1{font-size:clamp(44px,6vw,76px);overflow-wrap:anywhere;margin:5px 0 9px}
+.account-heading>div,.admin-heading>div{min-width:0}
+.account-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:19px;margin-top:20px;align-items:start}
+.account-card,.admin-card{background:var(--paper);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0}
+.account-card h2,.admin-card h2{font-size:32px}
+.account-card>svg,.admin-card>svg{color:var(--espresso)}
+.account-card .auth-form{width:100%;margin:8px 0}
+.account-email{font-size:16px;color:var(--dark);font-weight:600;overflow-wrap:anywhere}
+.muted{font-size:13px;margin-bottom:-10px}
+.access-level{font-weight:700;color:var(--green);font-size:18px}
+.admin-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.admin-stat{display:grid;gap:7px;background:var(--paper);border:1px solid var(--line);padding:22px;color:var(--espresso)}
+.admin-stat span{font-size:14px;color:var(--muted)}
+.admin-stat strong{font-size:30px;line-height:1.2;letter-spacing:-.04em;overflow-wrap:anywhere}
+.admin-stat .stat-text{font-size:20px;letter-spacing:-.015em}
+.admin-layout{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;align-items:start}
+.admin-card-title{display:flex;justify-content:space-between;align-items:baseline;width:100%;gap:12px;flex-wrap:wrap}
+.admin-card-title span{font-size:13px;color:var(--muted)}
+.admin-member-table{overflow-x:auto;width:100%}
+.admin-member-table table{border-collapse:collapse;text-align:left;width:100%;font-size:14px;table-layout:fixed}
+.admin-member-table th{color:var(--muted);font-weight:600}
+.admin-member-table th,.admin-member-table td{padding:12px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.admin-member-table th:last-child,.admin-member-table td:last-child{width:39%}
+.admin-quick-links{display:grid;gap:12px;width:100%}
+.admin-quick-links a{display:flex;justify-content:space-between;gap:9px;font-size:14px;color:var(--espresso);font-weight:700;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:1100px){.main-nav{gap:18px}.header-inner{gap:16px}}
+@media(max-width:1000px){
+  .header-inner{min-height:72px;gap:12px}
+  .brand{font-size:35px}.brand-mark{width:33px;height:33px}
+  .header-action{margin-left:auto;padding:10px;font-size:12px}
+  .menu-toggle{display:grid;place-items:center;flex:none;background:none;border:0;color:var(--espresso);padding:8px;cursor:pointer}
+  .main-nav{display:none;position:absolute;left:0;right:0;top:100%;padding:10px 21px 16px;background:var(--cream);border-bottom:1px solid var(--line);box-shadow:0 10px 13px #33221212;align-items:stretch;gap:0}
+  .main-nav.nav-open{display:flex;flex-direction:column}
+  .main-nav a{padding:13px 5px}
+  .main-nav a[aria-current]::after{bottom:8px;left:5px;right:auto;width:27px}
+  .main-nav a.mobile-add{display:flex;align-items:center;gap:10px;color:var(--espresso)}
+}
+@media(max-width:800px){.account-grid,.admin-layout{grid-template-columns:1fr}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.auth-shell{padding:32px 0 48px}.account-section,.admin-section{padding:33px 0 45px}}
+@media(max-width:420px){.brand{font-size:32px}.brand-mark{width:30px;height:30px}.header-action{display:none}.auth-panel,.account-card,.admin-card{padding:22px 18px}.admin-stats{gap:9px;grid-template-columns:1fr}.admin-stat{padding:17px}.account-heading,.admin-heading{gap:18px}}

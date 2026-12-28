@@ -3,6 +3,11 @@ const config: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
+      ...["/login", "/register", "/account", "/admin", "/forgot-password","/resend-confirmation", "/update-password", "/auth"].map(path => ({source: path + "/:path*", headers: [
+        { key: "Cache-Control", value: "private, no-store, max-age=0, must-revalidate" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        { key: "Netlify-CDN-Cache-Control", value: "no-store" },
+      ]})),
       { source: "/sw.js", headers: [
         { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
         { key: "Service-Worker-Allowed", value: "/" },

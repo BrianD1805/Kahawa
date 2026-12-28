@@ -1,5 +1,5 @@
-/* Kahawa Ver-0.001. Network-first public navigation, cache-first immutable assets. */
-const VERSION = "0.001";
+/* Kahawa Ver-0.002. Network-first public navigation, cache-first immutable assets. */
+const VERSION = "0.002";
 const PREFIX = "kahawa-";
 const CACHE = PREFIX + VERSION;
 const PUBLIC_PAGES = new Set(["/", "/coffee-shops", "/blog", "/about", "/submit"]);
