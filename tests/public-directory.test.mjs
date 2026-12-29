@@ -1,0 +1,54 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import ts from "typescript";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const compiled=ts.transpileModule(read("lib/directory-filters.ts"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const { parseFilters, directoryHref, validSlug, safeHttpsUrl, safeWebsiteUrl, PAGE_SIZE, MAX_PAGE }=await import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));
+test("filters normalise country, bound input and preserve filters across pages",()=>{
+ const f=parseFilters({country:" ke ",city:" Nairobi ",name:"  Café & Coffee  ",page:"2"});
+ assert.deepEqual(f,{name:"Café & Coffee",country:"KE",city:"Nairobi",page:2});
+ assert.equal(directoryHref(f,3),"/coffee-shops?name=Caf%C3%A9+%26+Coffee&country=KE&city=Nairobi&page=3");
+ assert.deepEqual(parseFilters({country:"KEN",city:["one","two"],name:"x".repeat(130),page:"-8"}),{name:"x".repeat(120),country:"",city:"",page:1});
+ assert.equal(parseFilters({page:"999999"}).page,MAX_PAGE);
+ assert.equal((MAX_PAGE-1)*PAGE_SIZE,12000);
+});
+test("safe photo, website and slug validation rejects unsafe protocols or userinfo",()=>{
+ assert.equal(safeHttpsUrl("https://example.test/photo.jpg"),"https://example.test/photo.jpg");
+ for(const url of ["http://example.test/a","javascript:alert(1)","data:text/html,hi","https://user:pass@example.test/a","not a URL"]) assert.equal(safeHttpsUrl(url),null);
+ assert.equal(safeWebsiteUrl("http://example.test"),"http://example.test/");
+ assert.equal(safeWebsiteUrl("javascript:alert(1)"),null);
+ assert.ok(validSlug("good-coffee-123"));
+ assert.ok(!validSlug("../draft"));
+ assert.ok(!validSlug("a".repeat(161)));
+});
+test("public client has no cookie session or caching and pages distinguish missing records from errors",()=>{
+ const lib=read("lib/public-directory.ts"), profile=read("app/coffee-shops/[slug]/page.tsx"), list=read("app/coffee-shops/page.tsx");
+ assert.match(lib,/persistSession: false/);
+ assert.match(lib,/autoRefreshToken: false/);
+ assert.match(lib,/cache: "no-store"/);
+ assert.doesNotMatch(lib,/createAuthClient|cookies\(/);
+ assert.match(lib,/search_coffee_shops/);
+ assert.match(lib,/get_coffee_shop_profile/);
+ assert.match(profile,/result.status === "missing"\) notFound\(\)/);
+ assert.match(profile,/result.status === "unavailable"/);
+ assert.match(list,/data.status === "unavailable"/);
+ assert.match(list,/No coffee shops found/);
+ assert.match(list,/key=\{directoryHref\(filters\)\}/);
+ assert.match(read("next.config.ts"),/source: "\/coffee-shops\/:path\*"/);
+});
+test("migration adds photo and listing fields without seeding or altering authentication",()=>{
+ const sql=read("supabase/migrations/0003_public_directory.sql");
+ assert.match(sql,/add column opening_hours/);
+ assert.match(sql,/add column facilities/);
+ assert.match(sql,/create table public.coffee_shop_photos/);
+ assert.match(sql,/alter table public.coffee_shop_photos enable row level security/);
+ assert.match(sql,/grant select on table public.coffee_shop_photos to anon, authenticated/);
+ assert.doesNotMatch(sql,/grant (?:all|insert|update|delete) on table/i);
+ assert.doesNotMatch(sql,/\b(?:drop|truncate|insert into)\b/i);
+ assert.match(sql,/where s.status = 'published'/);
+ assert.match(sql,/strpos\(lower\(s.name\), lower\(btrim\(p_name\)\)\)/);
+ assert.match(sql,/order by co.africa_priority desc, lower\(s.name\), s.id/);
+ assert.match(sql,/security invoker set search_path = ''/);
+ assert.match(sql,/s.status = 'published' and s.slug = p_slug/);
+});

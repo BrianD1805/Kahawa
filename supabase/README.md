@@ -1,5 +1,5 @@
-# Supabase — Ver-0.004
-On a new project ONLY, run migrations/0001_auth_foundation.sql once, followed by 0002_directory_foundation.sql. On the existing Ver-0.003 database, skip 0001 and run migrations/0002_directory_foundation.sql once.
+# Supabase — Ver-0.005
+On an existing Ver-0.004 database, run ONLY migrations/0003_public_directory.sql once. On a new project run 0001, 0002 and 0003 in order, once each.
 Migration 0001 creates profiles, an administrator allowlist, Row Level Security, restricted grants,
 an is_admin() RPC and an auth.users insert trigger. Active accounts get profiles automatically.
 No service-role or secret key is needed by the application.
@@ -45,3 +45,12 @@ All distance queries use the stored shop coordinates and return straight-line me
 Run `directory-smoke-test.sql` optionally after the migration (with SQL Editor owner
 access). It verifies PostGIS distance/radius, read-only access and visibility, and
 rolls back test entries. If it errors, stop and inspect the error before proceeding.
+
+
+## Public coffee shop directory (0003)
+Run 0003 in a single new SQL Editor query after 0002. Adds opening-hours text,
+facilities, and a photo table; all existing records remain intact. Adds literal,
+bounded directory search and profile functions. Public listing queries are published-only
+even for an admin identity. Public or authenticated API writes remain disabled.
+See directory-entry-template.md for adding verified records using the Table Editor.
+No new bucket or environment variable is required.

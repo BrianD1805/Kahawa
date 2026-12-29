@@ -1,5 +1,11 @@
 # Kahawa release history
 
+## Ver-0.005 — Coffee Shop Directory
+- Published-only, Africa-first public directory with country/city/name search, clear filters and pagination.
+- Individual shop profile with gallery, description, address, hours, facilities and contact information.
+- Additive migration for photograph records and listing metadata; anonymous public reads and existing member/admin security preserved.
+- Dynamic directory pages with honest empty/unavailable states, restricted offline fallback, new admin readiness indicator, and updated release version.
+
 ## Ver-0.004 — Database Foundation
 - Additive Supabase migration: 249 ISO country/territory entries, Africa-first priority, cities, coffee shops, location validation and listing statuses.
 - PostGIS geography, GiST index and bounded published-only nearby RPC. No visitor location persistence or GPS UI.

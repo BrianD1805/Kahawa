@@ -8,6 +8,10 @@ const config: NextConfig = {
         { key: "X-Robots-Tag", value: "noindex, nofollow" },
         { key: "Netlify-CDN-Cache-Control", value: "no-store" },
       ]})),
+      { source: "/coffee-shops/:path*", headers: [
+        { key: "Cache-Control", value: "no-store, max-age=0, must-revalidate" },
+        { key: "Netlify-CDN-Cache-Control", value: "no-store" },
+      ] },
       { source: "/manifest.webmanifest", headers: [
         { key: "Cache-Control", value: "no-cache, must-revalidate" },
       ] },

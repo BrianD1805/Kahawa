@@ -34,16 +34,18 @@ export default async function Admin() {
           <div><dt>Total coffee shops</dt><dd>{directory.shops}</dd></div>
           <div><dt>Published shops</dt><dd>{directory.published}</dd></div>
           <div><dt>Nearby search</dt><dd className="directory-probe">{directory.nearbyReady ? "Ready" : "Unavailable"}</dd></div>
+          <div><dt>Public directory</dt><dd className="directory-probe">{directory.publicDirectoryReady ? "Ready" : "Setup required"}</dd></div>
         </dl>
+        {!directory.publicDirectoryReady && <div className="auth-message auth-error" role="alert">The public directory search could not be called. Apply the Ver-0.005 migration and refresh.</div>}
         {!directory.nearbyReady && <div className="auth-message auth-error" role="alert">The geographical search function could not be called. Check the PostGIS migration and its function permissions.</div>}
-        <p>Africa first, worldwide directory. Listing management and public search will follow in upcoming builds.</p>
+        <p>Africa first, worldwide directory. Public directory browsing is available. Listing management and location-based search will follow in upcoming builds.</p>
       </>}
     </section>
     <div className="admin-layout">
       <section className="admin-card"><div className="admin-card-title"><h2>Recent members</h2><span>Latest 20 profiles</span></div>
       {members.error ? <div className="auth-message auth-error" role="alert">The profiles table could not be read. Check the migration and database policies.</div> : members.data?.length ? <div className="admin-member-table"><table><thead><tr><th scope="col">Display name</th><th scope="col">Joined</th></tr></thead><tbody>{members.data.map(member=><tr key={member.id}><td>{member.display_name}</td><td>{new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(member.created_at))}</td></tr>)}</tbody></table></div> : <p>No profiles found.</p>}
       </section>
-      <section className="admin-card"><Coffee size={25}/><h2>Content management</h2><p>The directory has a database foundation. Listing management, the journal and coffee bean reviews will follow in upcoming builds.</p><div className="admin-quick-links"><Link href="/coffee-shops">View coffee shop directory <ArrowUpRight size={16}/></Link><Link href="/blog">View the journal <ArrowUpRight size={16}/></Link></div></section>
+      <section className="admin-card"><Coffee size={25}/><h2>Content management</h2><p>The public coffee shop directory is available. Listing management, the journal and coffee bean reviews will follow in upcoming builds.</p><div className="admin-quick-links"><Link href="/coffee-shops">View coffee shop directory <ArrowUpRight size={16}/></Link><Link href="/blog">View the journal <ArrowUpRight size={16}/></Link></div></section>
     </div>
   </section>;
 }

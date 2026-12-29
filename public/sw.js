@@ -1,8 +1,8 @@
-/* Kahawa Ver-0.004. Offline public documents only; never store private pages. */
-const VERSION = "0.004";
+/* Kahawa Ver-0.005. Offline public documents only; never store private pages. */
+const VERSION = "0.005";
 const PREFIX = "kahawa-";
 const CACHE = PREFIX + VERSION;
-const PUBLIC_PAGES = new Set(["/", "/coffee-shops", "/blog", "/about", "/install"]);
+const PUBLIC_PAGES = new Set(["/", "/blog", "/about", "/install"]);
 const PRECACHE = [
   "/offline.html", "/install-prompt.js", "/fonts/comfortaa-latin-wght-normal.woff2",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png",
@@ -62,9 +62,20 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin || url.search ||
+  if (request.method !== "GET" || url.origin !== self.location.origin ||
       request.headers.has("authorization") || request.headers.has("rsc") ||
       request.headers.has("next-router-state-tree") || request.headers.has("next-router-prefetch")) return;
+  // Live directory pages are never cached: archived listings must not linger.
+  if (request.mode === "navigate" && /^\/coffee-shops(?:\/|$)/.test(url.pathname)) {
+    event.respondWith((async () => {
+      try { return await fetch(request); }
+      catch {
+        const cache = await caches.open(CACHE);
+        return (await cache.match("/offline.html")) || new Response("Kahawa is offline. Please reconnect.",{status:503});
+      }
+    })()); return;
+  }
+  if (url.search) return;
   if (request.mode === "navigate" && PUBLIC_PAGES.has(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);

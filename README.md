@@ -1,4 +1,4 @@
-# Kahawa — Ver-0.004 | Database Foundation
+# Kahawa — Ver-0.005 | Coffee Shop Directory
 
 **Current deployment:** https://kahawacoffee.netlify.app  
 **GitHub:** BrianD1805/Kahawa — main  
@@ -10,19 +10,13 @@ profile editing, sign-out and a protected integrated administration dashboard. V
 An admin can see member count and recent profile display names, but cannot
 publish a coffee shop, review or article yet. No demo reviews or users are inserted.
 
-## Updating an existing Ver-0.003 deployment
+## Updating an existing Ver-0.004 deployment
 
-1. Keep your current Kahawa Supabase project and its existing member data.
-2. In its SQL Editor, open New query and paste the entire
-   `supabase/migrations/0002_directory_foundation.sql`. Run once. Do not rerun
-   the Ver-0.002 authentication migration, delete tables, or create a new project.
-3. Optional: run `supabase/directory-smoke-test.sql` in a separate SQL Editor query.
-   It tests real PostGIS distances, visibility and constraints with synthetic rows
-   in a rolled-back transaction. No test cafés are retained.
-4. Extract the entire source archive over Program Files, preserving the hidden
-   .git directory and existing local environment files.
-5. Retain all current Netlify environment variables, including ADMIN_SESSION_SECRET.
-   No new variables, database password, or service/secret key are needed.
+1. Keep your existing Kahawa Supabase project, accounts, admin roles and listings.
+2. In Supabase SQL Editor run the entire `supabase/migrations/0003_public_directory.sql`
+   once, after the Ver-0.004 migration. Do not rerun prior migrations or reset any tables.
+3. Extract the full source over Program Files, retaining the hidden .git folder
+   and existing local environment files. No new environment variables are needed.
 
 Test in Windows CMD:
 ```bat
@@ -31,35 +25,38 @@ npm test
 npm run typecheck
 npm run build
 ```
+
 If successful, commit and push:
 ```bat
 git add .
-git commit -m "Build Ver-0.004 - Database Foundation"
+git commit -m "Build Ver-0.005 - Coffee Shop Directory"
 git push
 ```
 
-After Netlify deploys, check the footer shows Ver-0.004. Open /admin, sign in
-with the existing administrator account and check Coffee shop database:
-249 countries and territories, 60 Africa-priority entries, zero cities/shops
-on a fresh directory, and Nearby search Ready. Existing profiles remain intact.
-A missing migration shows Setup required instead of breaking the admin page.
+After Netlify deployment check the footer shows Ver-0.005 and the admin dashboard
+shows Public directory Ready. Open /coffee-shops and choose an African or other
+country, enter a city or coffee shop name, or combine filters. The directory shows
+published listings only, with 12 per page. Africa-priority countries and their shops
+appear first when not filtering by country. Clear filters returns to all listings.
+A filtered search with no matches shows a no-results message, and an empty
+database shows an honest pre-launch state. A failed database request/missing migration
+shows a retryable unavailable state, not a misleading empty directory.
 
-### Directory design
-- Africa-first, worldwide by design; ISO 3166-1 alpha-2 reference entries
-  include countries and territories. The Africa priority flag is an editorial
-  grouping, not a political classification or a geographical access restriction.
-- Cities support region names and country affiliation; shop coordinates use WGS84,
-  international address, optional postcode, phone, currency code and time zone.
-- Draft, published and archived statuses. Publishing requires valid coordinates.
-  The geographical point is computed automatically; a GiST index supports radius queries.
-- `nearby_coffee_shops` returns published shops only, nearest first, with straight-line
-  distance in metres. Radius 0.1–250 km, 1–100 results. It does not store visitor
-  coordinates in application tables; no browser GPS or map UI is added in this build.
-- Public readers see published shops and reference data. Admin accounts may read all
-  statuses, but all directory tables are read-only to both anonymous and authenticated
-  API clients until a secure management flow is implemented in a later build.
-- No coffee shops, cities, reviews or other invented content are seeded. Directory
-  browsing comes in Ver-0.005; permission-based Near Me comes in Ver-0.006.
+Each published shop has its own /coffee-shops/[slug] page, with photographs,
+description, location, contact details, opening hours, and facilities if provided.
+Opening hours are display-only text, not a live open/closed indicator.
+No ratings, uploads, GPS, map view or submission management are added yet.
+No new shops are seeded; add verified records using the owner-only Supabase
+Table Editor as described in `supabase/directory-entry-template.md`.
+
+The public app uses an anonymous publishable-key client (never admin/member cookies)
+and SQL functions explicitly exclude draft/archived entries. Public reads are
+network-only; the PWA falls back to its offline screen if the directory cannot
+be reached. Live listing/profile HTML is not retained in PWA or CDN cache.
+Search pages carry filters in the URL; names and city names are case-insensitive
+literal substring searches. No visitor location is collected in this release.
+A maximum of 12,012 listings can be paged through per query; narrow searches to
+browse larger sets. GPS-based nearby search is the next planned release.
 
 ### Progressive web app
 - Open /install from the homepage, mobile navigation or footer.
@@ -98,7 +95,7 @@ It creates:
 - is_admin() database-side role verification. Neither members nor administrators
   may assign admin privileges via the application. Privileges are granted only in SQL Editor.
 
-After this initial migration succeeds, run `supabase/migrations/0002_directory_foundation.sql` once to prepare the directory. Journal posts and ratings remain future releases.
+After the initial migration succeeds, run `supabase/migrations/0002_directory_foundation.sql` and then `supabase/migrations/0003_public_directory.sql`, once each. Journal posts and ratings remain future releases.
 
 ## 3. Configure Supabase Authentication
 - Enable the Email provider, allow new users to register, and keep Confirm email enabled.
@@ -157,8 +154,8 @@ session refresh in Next.js proxy. Account and admin access check the verified
 Supabase user, and admin requests check the RLS-backed role through is_admin().
 Auth routes are dynamic, excluded from search indexing and private/no-store.
 The PWA caches only explicitly public pages and public assets; cache version
-0.004 removes old Kahawa caches. Account/admin pages must be used online.
-Public pages remain static, and their layout does not expose private identity.
+0.005 removes old Kahawa caches. Account/admin pages must be used online.
+The directory/profile routes are dynamic and read only published data; other public pages remain static. Public layout never exposes private identity.
 
 ## Deployed acceptance checks
 - Homepage and existing public navigation remain unchanged.
