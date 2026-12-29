@@ -1,3 +1,5 @@
+> Ver-0.007: Prefer /admin/coffee-shops/new to create and publish listings through the application. The manual SQL/Table Editor guidance below is retained for existing owner workflows.
+
 # Adding real directory content before the Admin release
 The new directory starts empty unless you already have published shops.
 For now, use the Supabase Table Editor as the database owner to populate real records.

@@ -1,5 +1,5 @@
-# Supabase — Ver-0.006
-On an existing Ver-0.004 database, run ONLY migrations/0003_public_directory.sql once. On a new project run 0001, 0002 and 0003 in order, once each.
+# Supabase — Ver-0.007
+On an existing Ver-0.006 database, run ONLY migrations/0004_shop_administration.sql once. On a new project run 0001–0004 in order, once each.
 Migration 0001 creates profiles, an administrator allowlist, Row Level Security, restricted grants,
 an is_admin() RPC and an auth.users insert trigger. Active accounts get profiles automatically.
 No service-role or secret key is needed by the application.
@@ -65,3 +65,13 @@ select * from public.nearby_coffee_shops(-1.2864, 36.8172, 5, 10);
 ```
 
 Zero rows is valid if no published coffee shops exist near the test point.
+
+
+## Coffee Shop Administration (Ver-0.007)
+Run migration 0004 once in the existing database. It creates the submission
+queue, role-guarded atomic mutations, basic/premium/featured tiers and the
+kahawa-shop-photos Storage bucket/policies. Existing records and roles remain
+unchanged. No seed coffee shops are inserted. Users must confirm their account
+before posting; only administrators can create/edit/publish/approve listings.
+The bucket holds public display images only; file paths are publicly accessible
+by URL, even for draft shops. Do not upload confidential images.

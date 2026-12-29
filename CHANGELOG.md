@@ -1,5 +1,11 @@
 # Kahawa release history
 
+## Ver-0.007 — Coffee Shop Administration
+- Admin listing creation, editing, draft/publish/archive, city management, map coordinates and photo uploads.
+- Confirmed-member submissions, private tracking, admin review/approve or reject; transactional approval and limits.
+- Basic, premium and featured database tiers; no payments or promotion yet.
+- Additive migration 0004, administrator-only mutations and public-photo bucket; no new environment variables.
+
 ## Ver-0.006 — Coffee Near Me
 - Permission-based device location, manual map location, adjustable radius and worldwide distance sorting through existing PostGIS RPC.
 - List/map views, map marker selection, directions from listings, homepage and navigation entry, and PWA shortcut.

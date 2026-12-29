@@ -1,4 +1,4 @@
-# Kahawa — Ver-0.006 | Coffee Near Me
+# Kahawa — Ver-0.007 | Coffee Shop Administration
 
 **Current deployment:** https://kahawacoffee.netlify.app  
 **GitHub:** BrianD1805/Kahawa — main  
@@ -7,17 +7,16 @@
 This release preserves the Ver-0.001 public design, app icons and PWA. It adds
 email/password registration and sign-in, email confirmation and resend, password reset,
 profile editing, sign-out and a protected integrated administration dashboard. Ver-0.002.1 adds a dedicated administration login using the same account credentials.
-An admin can see member count and recent profile display names, but cannot
-publish a coffee shop, review or article yet. No demo reviews or users are inserted.
+Administrators can manage listings, locations, and submissions. Journal and review management will follow. No demonstration records are inserted.
 
-## Updating an existing Ver-0.005 deployment
+## Updating an existing Ver-0.006 deployment
 
 1. Keep your existing Kahawa Supabase project, accounts, listings and admin roles.
-2. No new SQL migration is required. This release reuses the published-only
-   PostGIS `nearby_coffee_shops` function from migration 0002. Keep migrations
-   0001–0003 already applied; do not rerun them.
+2. In the existing project's SQL Editor, run the entire file
+   `supabase/migrations/0004_shop_administration.sql` ONCE. It is an additive,
+   transactional migration, preserving all records and slugs. Do not rerun 0001–0003.
 3. Extract the full source over Program Files, retaining the hidden .git folder
-   and your existing environment files. No new environment variables are required.
+   and your existing environment files. No additional environment variables.
 
 Test in Windows CMD:
 ```bat
@@ -30,39 +29,51 @@ npm run build
 If successful, commit and push:
 ```bat
 git add .
-git commit -m "Build Ver-0.006 - Coffee Near Me"
+git commit -m "Build Ver-0.007 - Coffee Shop Administration"
 git push
 ```
 
-After Netlify deployment check the footer shows Ver-0.006 and /admin shows
-Nearby search Ready. The new /near-me page is linked from the homepage,
-main navigation, directory, footer and PWA shortcut. Select a radius from
-1–250 km; explicitly click Use my location (HTTPS, browser permission) or
-Choose on map to select a point manually. Browse by country or city as a fallback.
-Only published listings in the Kahawa database appear; results are sorted by
-straight-line distance. Up to 100 closest listings are returned. The map and
-list show the same results; markers and profile links lead to the shop's listing.
-Directions open Google Maps with the shop destination only, not visitor coordinates.
-
-Location is rounded to four decimal places (approximately 11 m of latitude),
-held in component memory and sent via an uncached POST to the existing Supabase RPC.
-It is not written to application tables, browser storage, cookies or URLs.
-Hosting/database operational logs may be governed by their own retention policies.
-No geolocation request is made until explicitly initiated by the visitor.
-
-Map view uses Leaflet and default standard OpenStreetMap raster tiles, loaded
-only on demand; tiles display attribution, follow ordinary browser caching,
-and are never prefetched or cached by the PWA. Tile requests can reveal the
-viewed map area to the tile provider. Standard OSM tiles are best-effort,
-limited capacity, and unsuitable for heavy traffic. Review
-https://operations.osmfoundation.org/policies/tiles/ before commercial scaling.
-Optional public environment variables NEXT_PUBLIC_KAHAWA_MAP_TILE_URL
-(HTTPS template with {z}, {x}, {y}) and NEXT_PUBLIC_KAHAWA_MAP_ATTRIBUTION
-allow switching to a suitable OSM-compatible provider; configure both and
-rebuild. Never include secret keys; use only browser-public provider tokens.
-No payment integration or paid place data is used. Map tile errors leave list
-view usable. The directory and profiles still use the established anonymous
-published-only reads. Published records must have valid coordinates.
+### Directory operations
+- Sign in via /admin/login. Dashboard links to Coffee shops, Add coffee shop,
+  Submissions and Locations.
+- Save a new shop as draft, then open it to add photos; publish once the
+  location and details are verified. Draft and archived shops are excluded
+  from all public directory/profile/nearby queries. Editing preserves the slug
+  and photo metadata. Archiving is reversible; there is no hard-delete control.
+- Enter a country, city and optional region. A matching city is reused;
+  otherwise it is created as part of the same transaction. Locations allows
+  adding and renaming cities (renaming affects existing listings). The ISO
+  country/territory reference list remains fixed; Africa remains first.
+- Latitude and longitude are required for publishing, optional for drafts
+  and community submissions. Choose a point on the map or type coordinates.
+- The new listing tier field defaults to basic. Premium and featured are
+  administrative foundations only; no paid ranking, billing or entitlement.
+- Community submissions require a confirmed account and are not listings.
+  Members see their own submissions in My account > My submissions. Up to
+  five suggestions per 24 hours and ten pending per account; duplicate pending
+  suggestions from the same account are refused. Admin reviews, checks the
+  existing directory for duplicates, edits and approves to publish, or rejects
+  with an optional note. Approval and insertion are atomic; duplicate approval
+  is blocked. No claim/ownership workflow or notification email yet.
+- Admin photograph upload uses the public Supabase Storage bucket
+  kahawa-shop-photos. JPEG, PNG and WebP only, 1.5 MB per file, up to 20 images
+  per listing; external HTTPS URLs also supported. First photo is the directory
+  thumbnail. Upload before publishing or after. Uploaded images are public by
+  URL even before publication, so use only authorized public business photos
+  and remove identifying EXIF information before uploading. Removing a photo
+  removes the listing reference but does not delete the Storage object; clean
+  up unused assets in Supabase Storage after verifying they are not referenced
+  elsewhere. If attaching a just-uploaded object fails, the app attempts cleanup.
+- The app uses the existing 30-minute signed admin session and role checks on
+  every mutation. Database functions check the protected administrator allowlist
+  independently; RLS guards city/photo/storage writes and submission reads.
+  Direct API calls with a valid administrator JWT can exercise the database
+  admin permissions without the extra app-specific grant, as with existing
+  admin database access. No privileged service key is used.
+- Verify public listings and Nearby after publishing. The previous on-demand
+  map tile provider configuration remains unchanged. Maps load only when opened.
+  The default standard OpenStreetMap raster tiles are best-effort and should be replaced by an appropriate provider before commercial scaling. Review https://operations.osmfoundation.org/policies/tiles/. Configure NEXT_PUBLIC_KAHAWA_MAP_TILE_URL and NEXT_PUBLIC_KAHAWA_MAP_ATTRIBUTION together and rebuild if switching providers. Do not use private API keys in public variables.
+- No data is sent to payment services; users cannot purchase a tier.
 
 ### Progressive web app
 - Open /install from the homepage, mobile navigation or footer.
@@ -80,7 +91,7 @@ published-only reads. Published records must have valid coordinates.
 - Admin role checked server-side on every protected dashboard request.
 - Admin sign-out removes the grant and signs out only the admin Supabase session.
 - Both login paths use the same Supabase account and password; no shared admin password.
-- App-level reauthentication is an extra gate. Database RLS remains based on account administrator membership; it does not enforce the extra app cookie for direct Data API calls. Future privileged database actions should add any required database-level step-up enforcement explicitly.
+- App-level reauthentication is an extra gate. Database RLS remains based on account administrator membership; it does not enforce the extra app cookie for direct Data API calls. The new database functions enforce administrator membership; the extra signed application grant applies to the app routes and actions.
 
 The initial setup below is retained as a reference for a **new** installation only. Generate a unique ADMIN_SESSION_SECRET with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and keep it in Netlify, not Git.
 Do not rerun the initial migration against the existing Kahawa database.
@@ -160,7 +171,7 @@ session refresh in Next.js proxy. Account and admin access check the verified
 Supabase user, and admin requests check the RLS-backed role through is_admin().
 Auth routes are dynamic, excluded from search indexing and private/no-store.
 The PWA caches only explicitly public pages and public assets; cache version
-0.006 removes old Kahawa caches. Account/admin pages must be used online.
+0.007 removes old Kahawa caches. Account/admin pages must be used online.
 The directory/profile routes are dynamic and read only published data; other public pages remain static. Public layout never exposes private identity.
 
 ## Deployed acceptance checks

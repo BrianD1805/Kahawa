@@ -33,7 +33,7 @@ test("distance and antimeridian handling, directions never include search origin
  assert.equal(url.searchParams.has("origin"),false);
 });
 test("location requested only by explicit action; POST request is uncached and cookie-free",()=>{
- const page=read("components/nearby/explorer.tsx"),route=read("app/api/nearby-coffee-shops/route.ts"),lib=read("lib/public-directory.ts"),map=read("components/nearby/nearby-map.tsx");
+ const page=read("components/nearby/explorer.tsx"),route=read("app/api/nearby-coffee-shops/route.ts"),lib=read("lib/public-directory.ts"),map=read("lib/map-tiles.ts");
  assert.match(page,/onClick=\{locate\}/);
  assert.match(page,/navigator\.geolocation\.getCurrentPosition/);
  assert.doesNotMatch(page,/watchPosition|localStorage|sessionStorage|document\.cookie/);

@@ -1,5 +1,5 @@
-/* Kahawa Ver-0.006. Offline public documents only; never store private pages. */
-const VERSION = "0.006";
+/* Kahawa Ver-0.007. Offline public documents only; never store private pages. */
+const VERSION = "0.007";
 const PREFIX = "kahawa-";
 const CACHE = PREFIX + VERSION;
 const PUBLIC_PAGES = new Set(["/", "/blog", "/about", "/install"]);

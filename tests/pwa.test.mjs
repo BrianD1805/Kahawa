@@ -21,7 +21,7 @@ function runtime(){
   if(offline)throw new Error("offline");
   return responder(url,url.pathname==="/blog"?{"Cache-Control":"private, no-store"}:{});
  };
- const caches={open:async()=>cache,keys:async()=>["kahawa-0.002.2","kahawa-0.003","kahawa-0.004","kahawa-0.005","kahawa-0.006","other"],delete:async k=>deleted.push(k)};
+ const caches={open:async()=>cache,keys:async()=>["kahawa-0.002.2","kahawa-0.003","kahawa-0.004","kahawa-0.005","kahawa-0.006","kahawa-0.007","other"],delete:async k=>deleted.push(k)};
  vm.runInNewContext(source("public/sw.js"),{self,caches,fetch,URL,Response,Set,Promise,Error});
  const lifecycle=(name,data)=>{let work;listeners[name]({data,waitUntil:p=>work=p});return work};
  const request=(path,init={})=>{let res;listeners.fetch({request:{url:new URL(path,origin).href,method:"GET",mode:"navigate",headers:new Headers(),...init},respondWith:p=>res=p});return res};
@@ -55,7 +55,7 @@ test("installation warms only public content, omits cookies, and waits for user 
  assert.equal(rt.skipped(),1);
  await rt.lifecycle("activate");
  assert.equal(rt.claimed(),1);
- assert.deepEqual(rt.deleted,["kahawa-0.002.2","kahawa-0.003","kahawa-0.004","kahawa-0.005"]);
+ assert.deepEqual(rt.deleted,["kahawa-0.002.2","kahawa-0.003","kahawa-0.004","kahawa-0.005","kahawa-0.006"]);
 });
 test("private routes, writes, RSC, query and credentialed requests never enter the cache",async()=>{
  const rt=runtime();
