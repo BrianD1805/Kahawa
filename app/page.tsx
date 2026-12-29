@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Coffee, MapPin } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Coffee, MapPin, LocateFixed } from "lucide-react";
 import { InstallApp } from "@/components/install";
 import { Bean } from "@/components/brand";
 export default function Home() {
@@ -11,7 +11,8 @@ export default function Home() {
         <h1>A world of<br/>good <em className="coffee-word">coffee<span className="accent">.</span></em></h1>
         <p>From your favourite local café to a hidden gem halfway around the world. Discover the places, people and stories behind every great cup.</p>
         <div className="hero-actions">
-          <Link href="/coffee-shops" className="btn btn-primary">Explore coffee shops <ArrowRight size={19}/></Link>
+          <Link href="/near-me" className="btn btn-primary"><LocateFixed size={19}/> Coffee near me</Link>
+          <Link href="/coffee-shops" className="text-link">Explore coffee shops <ArrowRight size={17}/></Link>
           <Link href="/blog" className="text-link">Read the journal <ArrowUpRight size={17}/></Link>
         </div>
         <div className="hero-note"><span className="tiny-beans"><Bean/><Bean/><Bean/><Bean/><Bean/></span><span>Great coffee deserves more than stars.</span></div>

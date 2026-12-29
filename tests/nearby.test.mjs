@@ -1,0 +1,51 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import ts from "typescript";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const compile=s=>ts.transpileModule(s,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const data=s=>"data:text/javascript;base64,"+Buffer.from(s).toString("base64");
+const filters=data(compile(read("lib/directory-filters.ts")));
+const {parseNearbyInput,roundCoordinates,parseNearbyShops,formatDistance,directionsHref,longitudeNear,wrapLongitude,RADII,NEARBY_LIMIT}=await import(data(compile(read("lib/nearby.ts")).replace('from "./directory-filters"',`from "${filters}"`)));
+test("validates coordinates and radius strictly, rounds device location without storage",()=>{
+ assert.deepEqual(parseNearbyInput({latitude:-1.28,longitude:36.82,radiusKm:5}),{latitude:-1.28,longitude:36.82,radiusKm:5});
+ for(const a of [null,[],{}, {latitude:91,longitude:0,radiusKm:5},{latitude:0,longitude:181,radiusKm:5},{latitude:"0",longitude:0,radiusKm:5},{latitude:NaN,longitude:0,radiusKm:5},{latitude:0,longitude:0,radiusKm:0},{latitude:0,longitude:0,radiusKm:251}])assert.equal(parseNearbyInput(a),null);
+ assert.deepEqual(roundCoordinates({latitude:-1.282733,longitude:36.824899}),{latitude:-1.2827,longitude:36.8249});
+ assert.deepEqual(RADII,[1,2,5,10,25,50,100,250]);
+});
+test("nearby result parsing rejects malformed rows and sorts nearest first",()=>{
+ const row={id:"b",slug:"cafe-b",name:"Cafe B",city_name:"Nairobi",country_code:"KE",address:"",latitude:-1.2,longitude:36.8,distance_m:1000};
+ assert.deepEqual(parseNearbyShops([row,{...row,id:"a",slug:"cafe-a",distance_m:200}]).map(r=>r.id),["a","b"]);
+ assert.deepEqual(parseNearbyShops([]),[]);
+ assert.equal(parseNearbyShops([row,row]),null);
+ assert.equal(parseNearbyShops([{...row,slug:"../hidden"}]),null);
+ assert.equal(parseNearbyShops([{...row,distance_m:-1}]),null);
+ assert.equal(parseNearbyShops(Array(NEARBY_LIMIT+1).fill(row)),null);
+});
+test("distance and antimeridian handling, directions never include search origin",()=>{
+ assert.equal(formatDistance(140),"140 m");
+ assert.equal(formatDistance(1250),"1.3 km");
+ assert.equal(longitudeNear(-179,179),181);
+ assert.equal(wrapLongitude(181),-179);
+ const url=new URL(directionsHref({latitude:-1.2,longitude:36.8}));
+ assert.equal(url.searchParams.get("destination"),"-1.2,36.8");
+ assert.equal(url.searchParams.get("api"),"1");
+ assert.equal(url.searchParams.has("origin"),false);
+});
+test("location requested only by explicit action; POST request is uncached and cookie-free",()=>{
+ const page=read("components/nearby/explorer.tsx"),route=read("app/api/nearby-coffee-shops/route.ts"),lib=read("lib/public-directory.ts"),map=read("components/nearby/nearby-map.tsx");
+ assert.match(page,/onClick=\{locate\}/);
+ assert.match(page,/navigator\.geolocation\.getCurrentPosition/);
+ assert.doesNotMatch(page,/watchPosition|localStorage|sessionStorage|document\.cookie/);
+ assert.match(page,/method:"POST"/);
+ assert.match(page,/credentials:"omit"/);
+ assert.match(page,/cache:"no-store"/);
+ assert.match(page,/controller\.abort\(\)/);
+ assert.match(route,/export async function POST/);
+ assert.match(route,/parseNearbyInput\(JSON\.parse\(raw\)\)/);
+ assert.match(route,/private, no-store/);
+ assert.match(lib,/client\.rpc\("nearby_coffee_shops"/);
+ assert.match(map,/https:\/\/tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png/);
+ assert.match(map,/OpenStreetMap<\/a> contributors/);
+ assert.match(page,/ssr:false/);
+});

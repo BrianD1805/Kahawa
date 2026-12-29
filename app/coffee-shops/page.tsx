@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MapPin, ArrowRight, ArrowLeft, Coffee, Search, WifiOff } from "lucide-react";
+import { MapPin, LocateFixed, ArrowRight, ArrowLeft, Coffee, Search, WifiOff } from "lucide-react";
 import { InnerPage } from "@/components/inner-page";
 import { DirectorySearch } from "@/components/directory/search";
 import { ShopPhoto } from "@/components/directory/photo";
@@ -19,6 +19,7 @@ export default async function CoffeeShops({searchParams}:{searchParams:Promise<S
   const data = await getDirectory(filters);
   const filtered = Boolean(filters.name || filters.city || filters.country);
   return <InnerPage className="directory-page" kicker="Coffee shop directory" title="Find your next favourite" description="Discover independent cafés across Africa and around the world. Search by country, city or coffee shop name.">
+    <div className="directory-nearby-link"><Link href="/near-me" className="btn btn-primary"><LocateFixed size={18}/> Coffee near me</Link><p>Find published coffee shops close to your current or chosen location.</p></div>
     {data.status === "unavailable" ? <div className="directory-empty" role="status"><WifiOff size={38} strokeWidth={1.4}/><h2>The directory is temporarily unavailable.</h2><p>Please try again shortly.</p><a href={directoryHref(filters)} className="btn btn-primary">Try again <ArrowRight size={17}/></a></div> : <>
       <DirectorySearch key={directoryHref(filters)} filters={filters} countries={data.countries}/>
       {data.shops.length ? <>

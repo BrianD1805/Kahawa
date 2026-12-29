@@ -21,7 +21,7 @@ function runtime(){
   if(offline)throw new Error("offline");
   return responder(url,url.pathname==="/blog"?{"Cache-Control":"private, no-store"}:{});
  };
- const caches={open:async()=>cache,keys:async()=>["kahawa-0.002.2","kahawa-0.003","kahawa-0.004","kahawa-0.005","other"],delete:async k=>deleted.push(k)};
+ const caches={open:async()=>cache,keys:async()=>["kahawa-0.002.2","kahawa-0.003","kahawa-0.004","kahawa-0.005","kahawa-0.006","other"],delete:async k=>deleted.push(k)};
  vm.runInNewContext(source("public/sw.js"),{self,caches,fetch,URL,Response,Set,Promise,Error});
  const lifecycle=(name,data)=>{let work;listeners[name]({data,waitUntil:p=>work=p});return work};
  const request=(path,init={})=>{let res;listeners.fetch({request:{url:new URL(path,origin).href,method:"GET",mode:"navigate",headers:new Headers(),...init},respondWith:p=>res=p});return res};
@@ -31,7 +31,7 @@ test("manifest preserves app identity, scope, launch icons and supported shortcu
  const manifest=source("app/manifest.ts");
  assert.match(manifest,/id: "\/"/);
  assert.match(manifest,/start_url: "\/", scope: "\/", display: "standalone"/);
- for(const path of ["/coffee-shops","/blog","/submit"])assert.ok(manifest.includes('url:"'+path+'"'));
+ for(const path of ["/near-me","/coffee-shops","/blog","/submit"])assert.ok(manifest.includes('url:"'+path+'"'));
  assert.match(source("app/layout.tsx"),/manifest: "\/manifest.webmanifest"/);
  assert.match(source("app/layout.tsx"),/strategy="beforeInteractive"/);
  assert.match(source("components/install.tsx"),/appinstalled/);
@@ -46,7 +46,7 @@ test("installation warms only public content, omits cookies, and waits for user 
  const rt=runtime();
  await rt.lifecycle("install");
  for(const path of ["/offline.html","/","/about","/install","/_next/static/chunks/public.js"])assert.ok(rt.entries.has(origin+path),path);
- for(const path of ["/blog","/coffee-shops","/admin","/account","/submit","/login"])assert.ok(!rt.entries.has(origin+path),path);
+ for(const path of ["/blog","/coffee-shops","/near-me","/admin","/account","/submit","/login"])assert.ok(!rt.entries.has(origin+path),path);
  assert.ok(rt.fetches.every(f=>f.opts.credentials==="omit"));
  assert.equal(rt.skipped(),0);
  await rt.lifecycle("message",{type:"OTHER"});
@@ -55,13 +55,15 @@ test("installation warms only public content, omits cookies, and waits for user 
  assert.equal(rt.skipped(),1);
  await rt.lifecycle("activate");
  assert.equal(rt.claimed(),1);
- assert.deepEqual(rt.deleted,["kahawa-0.002.2","kahawa-0.003","kahawa-0.004"]);
+ assert.deepEqual(rt.deleted,["kahawa-0.002.2","kahawa-0.003","kahawa-0.004","kahawa-0.005"]);
 });
 test("private routes, writes, RSC, query and credentialed requests never enter the cache",async()=>{
  const rt=runtime();
  for(const path of ["/admin","/admin/login","/account","/login","/register","/submit","/auth/confirm","/update-password","/pwa-status.txt?check=1","/?token=secret","/about?_rsc=abc","https://elsewhere.example/images/photo.webp"])
   assert.equal(rt.request(path),undefined,path);
  assert.equal(rt.request("/",{method:"POST"}),undefined);
+ assert.equal(rt.request("/api/nearby-coffee-shops",{method:"POST",mode:"cors"}),undefined);
+ assert.equal(rt.request("https://tile.openstreetmap.org/8/12/13.png",{mode:"no-cors"}),undefined);
  assert.equal(rt.request("/",{headers:new Headers({authorization:"Bearer example"})}),undefined);
  assert.equal(rt.request("/",{headers:new Headers({rsc:"1"})}),undefined);
  await rt.request("/blog");assert.equal(rt.entries.size,0);
@@ -76,4 +78,6 @@ test("offline navigation returns cached public HTML or safe offline fallback",as
  assert.equal(await (await rt.request("/coffee-shops?city=Nairobi")).text(),"public");
  assert.equal(await (await rt.request("/coffee-shops/example")).text(),"public");
  assert.ok(!rt.entries.has(origin+"/coffee-shops/example"));
+ assert.equal(await (await rt.request("/near-me")).text(),"public");
+ assert.ok(!rt.entries.has(origin+"/near-me"));
 });

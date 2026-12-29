@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Clock, Globe2, MapPin, Phone, Check, WifiOff } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Clock, Globe2, MapPin, Phone, Check, WifiOff, Navigation } from "lucide-react";
 import { getShop } from "@/lib/public-directory";
 import { safeHttpsUrl, safeWebsiteUrl } from "@/lib/directory-filters";
+import { directionsHref, validCoordinates } from "@/lib/nearby";
 import { ShopPhoto } from "@/components/directory/photo";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +50,7 @@ export default async function ShopPage({params}: Props) {
       <aside className="shop-visit">
         <section><h2>Plan your visit</h2>
           <div className="shop-detail"><MapPin size={20}/><div><h3>Location</h3><p>{address}</p></div></div>
+          {validCoordinates(s)&&<a className="btn btn-outline shop-directions" href={directionsHref(s)} target="_blank" rel="noopener noreferrer"><Navigation size={17}/> Get directions</a>}
           <div className="shop-detail"><Clock size={20}/><div><h3>Opening hours</h3><p className="shop-preserve-lines">{s.opening_hours.trim() || "Opening hours have not been provided."}</p>{s.time_zone && <p className="shop-timezone">{s.time_zone}</p>}</div></div>
           {phone && <div className="shop-detail"><Phone size={20}/><div><h3>Telephone</h3>{telephone ? <a href={`tel:${telephone}`}>{phone}</a>:<p>{phone}</p>}</div></div>}
           {website && <a className="btn btn-primary shop-website" href={website} target="_blank" rel="noopener noreferrer"><Globe2 size={17}/> Visit website <ArrowUpRight size={15}/></a>}

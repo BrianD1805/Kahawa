@@ -1,4 +1,4 @@
-# Kahawa — Ver-0.005 | Coffee Shop Directory
+# Kahawa — Ver-0.006 | Coffee Near Me
 
 **Current deployment:** https://kahawacoffee.netlify.app  
 **GitHub:** BrianD1805/Kahawa — main  
@@ -10,13 +10,14 @@ profile editing, sign-out and a protected integrated administration dashboard. V
 An admin can see member count and recent profile display names, but cannot
 publish a coffee shop, review or article yet. No demo reviews or users are inserted.
 
-## Updating an existing Ver-0.004 deployment
+## Updating an existing Ver-0.005 deployment
 
-1. Keep your existing Kahawa Supabase project, accounts, admin roles and listings.
-2. In Supabase SQL Editor run the entire `supabase/migrations/0003_public_directory.sql`
-   once, after the Ver-0.004 migration. Do not rerun prior migrations or reset any tables.
+1. Keep your existing Kahawa Supabase project, accounts, listings and admin roles.
+2. No new SQL migration is required. This release reuses the published-only
+   PostGIS `nearby_coffee_shops` function from migration 0002. Keep migrations
+   0001–0003 already applied; do not rerun them.
 3. Extract the full source over Program Files, retaining the hidden .git folder
-   and existing local environment files. No new environment variables are needed.
+   and your existing environment files. No new environment variables are required.
 
 Test in Windows CMD:
 ```bat
@@ -29,34 +30,39 @@ npm run build
 If successful, commit and push:
 ```bat
 git add .
-git commit -m "Build Ver-0.005 - Coffee Shop Directory"
+git commit -m "Build Ver-0.006 - Coffee Near Me"
 git push
 ```
 
-After Netlify deployment check the footer shows Ver-0.005 and the admin dashboard
-shows Public directory Ready. Open /coffee-shops and choose an African or other
-country, enter a city or coffee shop name, or combine filters. The directory shows
-published listings only, with 12 per page. Africa-priority countries and their shops
-appear first when not filtering by country. Clear filters returns to all listings.
-A filtered search with no matches shows a no-results message, and an empty
-database shows an honest pre-launch state. A failed database request/missing migration
-shows a retryable unavailable state, not a misleading empty directory.
+After Netlify deployment check the footer shows Ver-0.006 and /admin shows
+Nearby search Ready. The new /near-me page is linked from the homepage,
+main navigation, directory, footer and PWA shortcut. Select a radius from
+1–250 km; explicitly click Use my location (HTTPS, browser permission) or
+Choose on map to select a point manually. Browse by country or city as a fallback.
+Only published listings in the Kahawa database appear; results are sorted by
+straight-line distance. Up to 100 closest listings are returned. The map and
+list show the same results; markers and profile links lead to the shop's listing.
+Directions open Google Maps with the shop destination only, not visitor coordinates.
 
-Each published shop has its own /coffee-shops/[slug] page, with photographs,
-description, location, contact details, opening hours, and facilities if provided.
-Opening hours are display-only text, not a live open/closed indicator.
-No ratings, uploads, GPS, map view or submission management are added yet.
-No new shops are seeded; add verified records using the owner-only Supabase
-Table Editor as described in `supabase/directory-entry-template.md`.
+Location is rounded to four decimal places (approximately 11 m of latitude),
+held in component memory and sent via an uncached POST to the existing Supabase RPC.
+It is not written to application tables, browser storage, cookies or URLs.
+Hosting/database operational logs may be governed by their own retention policies.
+No geolocation request is made until explicitly initiated by the visitor.
 
-The public app uses an anonymous publishable-key client (never admin/member cookies)
-and SQL functions explicitly exclude draft/archived entries. Public reads are
-network-only; the PWA falls back to its offline screen if the directory cannot
-be reached. Live listing/profile HTML is not retained in PWA or CDN cache.
-Search pages carry filters in the URL; names and city names are case-insensitive
-literal substring searches. No visitor location is collected in this release.
-A maximum of 12,012 listings can be paged through per query; narrow searches to
-browse larger sets. GPS-based nearby search is the next planned release.
+Map view uses Leaflet and default standard OpenStreetMap raster tiles, loaded
+only on demand; tiles display attribution, follow ordinary browser caching,
+and are never prefetched or cached by the PWA. Tile requests can reveal the
+viewed map area to the tile provider. Standard OSM tiles are best-effort,
+limited capacity, and unsuitable for heavy traffic. Review
+https://operations.osmfoundation.org/policies/tiles/ before commercial scaling.
+Optional public environment variables NEXT_PUBLIC_KAHAWA_MAP_TILE_URL
+(HTTPS template with {z}, {x}, {y}) and NEXT_PUBLIC_KAHAWA_MAP_ATTRIBUTION
+allow switching to a suitable OSM-compatible provider; configure both and
+rebuild. Never include secret keys; use only browser-public provider tokens.
+No payment integration or paid place data is used. Map tile errors leave list
+view usable. The directory and profiles still use the established anonymous
+published-only reads. Published records must have valid coordinates.
 
 ### Progressive web app
 - Open /install from the homepage, mobile navigation or footer.
@@ -154,7 +160,7 @@ session refresh in Next.js proxy. Account and admin access check the verified
 Supabase user, and admin requests check the RLS-backed role through is_admin().
 Auth routes are dynamic, excluded from search indexing and private/no-store.
 The PWA caches only explicitly public pages and public assets; cache version
-0.005 removes old Kahawa caches. Account/admin pages must be used online.
+0.006 removes old Kahawa caches. Account/admin pages must be used online.
 The directory/profile routes are dynamic and read only published data; other public pages remain static. Public layout never exposes private identity.
 
 ## Deployed acceptance checks

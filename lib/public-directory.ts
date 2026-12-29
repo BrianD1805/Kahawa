@@ -63,3 +63,19 @@ export const getShop = cache(async (slug: string) => {
     return { status: "ready" as const, shop: data[0] as ShopProfile };
   } catch { return { status: "unavailable" as const }; }
 });
+
+/** The geography RPC already exists in migration 0002; no write or tracking. */
+export async function getNearby(input: import("@/lib/nearby").NearbyInput) {
+  const { NEARBY_LIMIT, parseNearbyShops } = await import("@/lib/nearby");
+  const client = publicClient();
+  if (!client) return {status:"unavailable" as const};
+  try {
+    const {data,error} = await client.rpc("nearby_coffee_shops", {
+      p_latitude:input.latitude,p_longitude:input.longitude,
+      p_radius_km:input.radiusKm,p_limit:NEARBY_LIMIT,
+    });
+    const shops = error ? null : parseNearbyShops(data);
+    if (!shops) return {status:"unavailable" as const};
+    return {status:"ready" as const,shops};
+  } catch { return {status:"unavailable" as const}; }
+}

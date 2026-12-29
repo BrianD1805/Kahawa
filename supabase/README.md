@@ -1,4 +1,4 @@
-# Supabase — Ver-0.005
+# Supabase — Ver-0.006
 On an existing Ver-0.004 database, run ONLY migrations/0003_public_directory.sql once. On a new project run 0001, 0002 and 0003 in order, once each.
 Migration 0001 creates profiles, an administrator allowlist, Row Level Security, restricted grants,
 an is_admin() RPC and an auth.users insert trigger. Active accounts get profiles automatically.
@@ -54,3 +54,14 @@ bounded directory search and profile functions. Public listing queries are publi
 even for an admin identity. Public or authenticated API writes remain disabled.
 See directory-entry-template.md for adding verified records using the Table Editor.
 No new bucket or environment variable is required.
+
+## Coffee Near Me (Ver-0.006)
+No new migration. Existing RPC nearby_coffee_shops from 0002 is used as-is.
+Coordinates are sent as POST inputs only and no records are inserted or updated.
+For a non-mutating readiness check, run:
+
+```sql
+select * from public.nearby_coffee_shops(-1.2864, 36.8172, 5, 10);
+```
+
+Zero rows is valid if no published coffee shops exist near the test point.

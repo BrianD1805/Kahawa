@@ -1,5 +1,5 @@
-/* Kahawa Ver-0.005. Offline public documents only; never store private pages. */
-const VERSION = "0.005";
+/* Kahawa Ver-0.006. Offline public documents only; never store private pages. */
+const VERSION = "0.006";
 const PREFIX = "kahawa-";
 const CACHE = PREFIX + VERSION;
 const PUBLIC_PAGES = new Set(["/", "/blog", "/about", "/install"]);
@@ -66,7 +66,7 @@ self.addEventListener("fetch", event => {
       request.headers.has("authorization") || request.headers.has("rsc") ||
       request.headers.has("next-router-state-tree") || request.headers.has("next-router-prefetch")) return;
   // Live directory pages are never cached: archived listings must not linger.
-  if (request.mode === "navigate" && /^\/coffee-shops(?:\/|$)/.test(url.pathname)) {
+  if (request.mode === "navigate" && (url.pathname === "/near-me" || /^\/coffee-shops(?:\/|$)/.test(url.pathname))) {
     event.respondWith((async () => {
       try { return await fetch(request); }
       catch {

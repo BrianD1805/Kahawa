@@ -12,6 +12,16 @@ const config: NextConfig = {
         { key: "Cache-Control", value: "no-store, max-age=0, must-revalidate" },
         { key: "Netlify-CDN-Cache-Control", value: "no-store" },
       ] },
+      { source: "/near-me", headers: [
+        { key: "Cache-Control", value: "no-store, max-age=0" },
+        { key: "Netlify-CDN-Cache-Control", value: "no-store" },
+        { key: "Permissions-Policy", value: "geolocation=(self)" },
+      ] },
+      { source: "/api/nearby-coffee-shops", headers: [
+        { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        { key: "Netlify-CDN-Cache-Control", value: "no-store" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      ] },
       { source: "/manifest.webmanifest", headers: [
         { key: "Cache-Control", value: "no-cache, must-revalidate" },
       ] },

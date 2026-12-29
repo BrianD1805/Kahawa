@@ -1,5 +1,11 @@
 # Kahawa release history
 
+## Ver-0.006 — Coffee Near Me
+- Permission-based device location, manual map location, adjustable radius and worldwide distance sorting through existing PostGIS RPC.
+- List/map views, map marker selection, directions from listings, homepage and navigation entry, and PWA shortcut.
+- Anonymous read-only uncached POST, no application location storage, no new migration or required environment variables.
+- Leaflet map loads on demand; OSM attribution, configurable tile provider and offline/error fallbacks.
+
 ## Ver-0.005 — Coffee Shop Directory
 - Published-only, Africa-first public directory with country/city/name search, clear filters and pagination.
 - Individual shop profile with gallery, description, address, hours, facilities and contact information.
