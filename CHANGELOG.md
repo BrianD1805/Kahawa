@@ -1,5 +1,11 @@
 # Kahawa release history
 
+## Ver-0.004 — Database Foundation
+- Additive Supabase migration: 249 ISO country/territory entries, Africa-first priority, cities, coffee shops, location validation and listing statuses.
+- PostGIS geography, GiST index and bounded published-only nearby RPC. No visitor location persistence or GPS UI.
+- Existing role checks and member data preserved; public published reads, admin read-only diagnostics, no API writes.
+- Updated admin status panel, deployment instructions, migration verification SQL and release cache.
+
 ## Ver-0.003 — PWA Manifest & Installation
 - Dedicated installation page, homepage and footer entry points, mobile navigation, device-specific instructions and native prompt support.
 - Stable standalone manifest, existing launcher icons, app shortcuts and offline public-page caching.

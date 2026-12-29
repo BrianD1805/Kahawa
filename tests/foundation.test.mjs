@@ -4,9 +4,9 @@ import { readFileSync, existsSync } from "node:fs";
 const content = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const bytes = path => readFileSync(new URL("../" + path, import.meta.url));
 test("release version is consistent across application, service worker and package", () => {
-  assert.equal(JSON.parse(content("package.json")).version, "0.0.3");
-  assert.match(content("lib/site.ts"), /version: "0\.003"/);
-  assert.match(content("public/sw.js"), /VERSION = "0\.003"/);
+  assert.equal(JSON.parse(content("package.json")).version, "0.0.4");
+  assert.match(content("lib/site.ts"), /version: "0\.004"/);
+  assert.match(content("public/sw.js"), /VERSION = "0\.004"/);
 });
 test("manifest includes standard and maskable launcher icons with correct pixel sizes", () => {
   const manifest = content("app/manifest.ts");

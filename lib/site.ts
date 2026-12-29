@@ -4,7 +4,7 @@ export const SITE = {
   title: "Kahawa | A world of good coffee",
   description: "Discover independent coffee shops, explore coffee culture and share the places worth stopping for.",
   url: "https://kahawa.blog",
-  version: "0.003",
+  version: "0.004",
 };
 export const navigation = [
   { href: "/", label: "Home" },

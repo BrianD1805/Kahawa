@@ -326,3 +326,13 @@ p{color:var(--muted)}
 #installation-steps{scroll-margin-top:20px}
 @media(max-width:800px){.pwa-guide{grid-template-columns:1fr}.pwa-app-card,.pwa-steps{padding:26px}.pwa-notice{justify-content:flex-start}}
 @media(max-width:420px){.pwa-app-card,.pwa-steps{padding:22px 18px}.pwa-platforms{gap:6px}.pwa-platform{font-size:12px;padding:9px}.pwa-notice{padding:10px 16px}}
+
+/* Ver-0.004 — directory database status, within the existing admin design */
+.directory-foundation { margin-bottom: 24px; }
+.directory-foundation .admin-card-title h2 { display: flex; gap: 10px; align-items: center; }
+.directory-grid { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 18px 0; }
+.directory-grid > div { border: 1px solid rgba(84,51,33,.15); border-radius: 12px; padding: 14px; min-width: 0; }
+.directory-grid dt { font-size: .86rem; line-height: 1.5; }
+.directory-grid dd { font-size: 1.6rem; font-weight: 700; margin: 8px 0 0; overflow-wrap: anywhere; }
+.directory-grid .directory-probe { font-size: 1.02rem; }
+@media (max-width: 580px) { .directory-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .directory-foundation .admin-card-title { flex-wrap: wrap; } }

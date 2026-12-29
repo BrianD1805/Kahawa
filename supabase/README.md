@@ -1,6 +1,6 @@
-# Supabase — Ver-0.002
-Run migrations/0001_auth_foundation.sql in a **new dedicated Kahawa project** (once).
-It creates profiles, an administrator allowlist, Row Level Security, restricted grants,
+# Supabase — Ver-0.004
+On a new project ONLY, run migrations/0001_auth_foundation.sql once, followed by 0002_directory_foundation.sql. On the existing Ver-0.003 database, skip 0001 and run migrations/0002_directory_foundation.sql once.
+Migration 0001 creates profiles, an administrator allowlist, Row Level Security, restricted grants,
 an is_admin() RPC and an auth.users insert trigger. Active accounts get profiles automatically.
 No service-role or secret key is needed by the application.
 
@@ -25,5 +25,23 @@ where user_id in (
 ```
 
 There is intentionally no browser-accessible role mutation. Only the owner of the Supabase
-project should run administrator promotion/revocation SQL. Other directory, journal and
-review tables will follow in future releases.
+project should run administrator promotion/revocation SQL. Directory tables are installed by 0002. Journal and review tables follow later.
+
+
+## Directory foundation (0002)
+
+Run the entire migration in one new SQL Editor query; it creates PostGIS in
+the `extensions` schema (if already installed there it is reused). If an existing
+PostGIS installation is in another schema, the transaction stops rather than
+moving it. Do not move extensions or reset the database to force the migration.
+
+The app uses the existing publishable key; only the owner can change directory rows
+in this release. The `africa_priority` flag is a configurable editorial priority:
+60 country/territory entries are marked, 249 entries worldwide.
+A shop's city and country must match; a draft can omit both coordinates but publishing
+requires both. Do not insert private staff/contact notes in the public listing fields.
+All distance queries use the stored shop coordinates and return straight-line metres.
+
+Run `directory-smoke-test.sql` optionally after the migration (with SQL Editor owner
+access). It verifies PostGIS distance/radius, read-only access and visibility, and
+rolls back test entries. If it errors, stop and inspect the error before proceeding.
